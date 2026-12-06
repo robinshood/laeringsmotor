@@ -1,0 +1,48 @@
+{
+  "concept_id": "concept-kv-cache",
+  "notes": "Hand-authored ground-truth cases derived from wiki/concepts/concept-kv-cache.md (S008, S014). Verified status requires raw source in raw/.",
+  "cases": [
+    {
+      "name": "27B at 4-bit fits in 24 GB",
+      "input": { "v": 27000000000, "params": { "bits": 4, "memoryGb": 24 } },
+      "expected": { "weightsGb": 13.5, "headroomGb": 10.5, "fits": true, "fill": 0.5625 },
+      "status": "derived",
+      "sources": ["S008"]
+    },
+    {
+      "name": "27B at 16-bit overflows 24 GB",
+      "input": { "v": 27000000000, "params": { "bits": 16, "memoryGb": 24 } },
+      "expected": { "weightsGb": 54.0, "headroomGb": -30.0, "fits": false, "fill": 1.0 },
+      "status": "derived",
+      "sources": ["S008", "S014"]
+    },
+    {
+      "name": "7B at 16-bit equals 14 GB (fits 16 GB)",
+      "input": { "v": 7000000000, "params": { "bits": 16, "memoryGb": 16 } },
+      "expected": { "weightsGb": 14.0, "headroomGb": 2.0, "fits": true, "fill": 0.875 },
+      "status": "derived",
+      "sources": ["S008"]
+    },
+    {
+      "name": "70B at 4-bit equals 35 GB (fits 48 GB)",
+      "input": { "v": 70000000000, "params": { "bits": 4, "memoryGb": 48 } },
+      "expected": { "weightsGb": 35.0, "headroomGb": 13.0, "fits": true, "fill": 0.7292 },
+      "status": "derived",
+      "sources": ["S008"]
+    },
+    {
+      "name": "8B at 8-bit equals exact 8 GB boundary",
+      "input": { "v": 8000000000, "params": { "bits": 8, "memoryGb": 8 } },
+      "expected": { "weightsGb": 8.0, "headroomGb": 0.0, "fits": true, "fill": 1.0 },
+      "status": "derived",
+      "sources": ["S008"]
+    }
+  ],
+  "invalid_inputs": [
+    { "name": "v below range", "v": 500000000, "params": { "bits": 4, "memoryGb": 24 } },
+    { "name": "v above range", "v": 2000000000000, "params": { "bits": 4, "memoryGb": 24 } },
+    { "name": "unsupported bit width", "v": 27000000000, "params": { "bits": 3, "memoryGb": 24 } },
+    { "name": "memory below range", "v": 27000000000, "params": { "bits": 4, "memoryGb": 2 } },
+    { "name": "memory above range", "v": 27000000000, "params": { "bits": 4, "memoryGb": 1024 } }
+  ]
+}

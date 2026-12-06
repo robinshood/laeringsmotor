@@ -13,6 +13,7 @@ Hver avhengighet og hvert større arkitekturvalg dokumenteres med én linje (R7)
 - `python-dotenv`: Leser API-nøkler og leverandørvalg fra `.env`.
 - `yt-dlp`: Henter kvalifiserte YouTube-videometadata (engasjement, tittel, lenke, varighet) til kurs, sertifiseringer og læringsmoduler.
 - `pytest` (dev): Kjører enhetstester, integrasjonstester og røyktester for Robins agentløkke.
+- `pytest-playwright` (dev): Nettlesertester for 3D-læringsmaskiner og UI på 1440x900 og 390x700 (godkjent av eier i EIER-spørsmål 5; kun i dev/test, ikke kjøretid eller bygg).
 - `ruff` (dev): Rask formatering og linting av Python-kode (brukes i PostToolUse-hook).
 
 ## Arkitekturbeslutninger
