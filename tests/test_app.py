@@ -103,7 +103,7 @@ def test_linkedin_url_and_csv_import(temp_db: Path) -> None:
     assert second == {"added": 0, "skipped": 1}
 
 
-def test_calculator_and_wiki_lint_and_mcp(temp_db: Path) -> None:
+def test_calculator_and_wiki_lint_and_mcp(temp_db: Path, tmp_path: Path) -> None:
     calc = calculate_local_vs_api(
         {
             "tokens_per_day_input": 2_000_000,
@@ -120,8 +120,16 @@ def test_calculator_and_wiki_lint_and_mcp(temp_db: Path) -> None:
     )
     assert calc["break_even_months"] is not None and calc["break_even_months"] < 36
 
-    lint_res = run_wiki_lint()
+    temp_wiki = tmp_path / "wiki"
+    (temp_wiki / "concepts").mkdir(parents=True)
+    (temp_wiki / "index.md").write_text("- [Test](concepts/test.md)\n", encoding="utf-8")
+    (temp_wiki / "concepts" / "test.md").write_text(
+        "---\nid: concept-test\ntitle: Test\ntype: concept\nmodule: M01\nsources: [S001]\n---\n\n# Test\n\nPåstand med kilde [S001].\n",
+        encoding="utf-8",
+    )
+    lint_res = run_wiki_lint(wiki_dir=temp_wiki)
     assert lint_res["ok"] is True
+    assert (temp_wiki / "_meta" / "open-questions.md").exists()
 
     mcp_list = handle_request({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
     names = {t["name"] for t in mcp_list["result"]["tools"]}

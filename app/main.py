@@ -6,13 +6,14 @@ import contextlib
 import json
 import os
 import re
+import sys
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, Request, UploadFile
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -26,7 +27,9 @@ from app.services import (
     calculate_local_vs_api,
     get_plan_timeline,
     import_linkedin_csv,
+    index_wiki_to_db,
     is_agent_loop_ready,
+    parse_frontmatter,
     record_drill_result,
     update_course_progress,
 )
@@ -43,6 +46,51 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="Læringsmotor", version="1.0.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=str(ROOT_DIR / "app" / "static")), name="static")
 templates = Jinja2Templates(directory=str(ROOT_DIR / "app" / "templates"))
+
+LOOPBACK_SERVER_HOSTS = {"127.0.0.1", "localhost", "::1", "testserver"}
+LOOPBACK_CLIENT_HOSTS = {"127.0.0.1", "localhost", "::1", "testclient"}
+
+
+def _bound_non_loopback_host() -> str | None:
+    """Sjekker om prosessen ble startet med --host utenfor loopback (f.eks. uvicorn --host 0.0.0.0)."""
+    argv = sys.argv
+    for idx, arg in enumerate(argv):
+        if arg == "--host" and idx + 1 < len(argv):
+            host = argv[idx + 1].strip()
+            if host not in LOOPBACK_SERVER_HOSTS:
+                return host
+        elif arg.startswith("--host="):
+            host = arg.split("=", 1)[1].strip()
+            if host not in LOOPBACK_SERVER_HOSTS:
+                return host
+    return None
+
+
+@app.middleware("http")
+async def enforce_loopback_middleware(request: Request, call_next: Any) -> Any:
+    """R4: Nekter skrivende ruter og /mcp når tjener eller klient ikke er loopback."""
+    is_write = request.method.upper() not in ("GET", "HEAD", "OPTIONS")
+    is_mcp = request.url.path.startswith("/mcp")
+    if is_write or is_mcp:
+        bad_bind = _bound_non_loopback_host()
+        server = request.scope.get("server")
+        server_host = str(server[0]) if server else ""
+        client_host = str(request.client.host) if request.client else ""
+        if (
+            bad_bind is not None
+            or server_host not in LOOPBACK_SERVER_HOSTS
+            or client_host not in LOOPBACK_CLIENT_HOSTS
+        ):
+            return JSONResponse(
+                status_code=403,
+                content={
+                    "detail": (
+                        f"Blokkert (R4): skrivende ruter og /mcp tillates kun på loopback "
+                        f"(bind={bad_bind or server_host}, klient={client_host})."
+                    )
+                },
+            )
+    return await call_next(request)
 
 MODULES_META = [
     ("M01", "Modellen innenfra", "Tokens, embeddings, attention og skaleringslover"),
@@ -87,7 +135,27 @@ def base_context(request: Request, active_nav: str) -> dict[str, Any]:
     }
 
 
-def simple_markdown_html(md_text: str) -> str:
+def _resolve_wiki_link_id(href: str, wiki_root: Path | None = None, source_dir: Path | None = None) -> str:
+    """Slår opp frontmatter-id for en intern .md-lenke, med fallback til filnavnstamme."""
+    clean = href.split("#")[0]
+    root = (wiki_root or (ROOT_DIR / "wiki")).resolve()
+    candidates: list[Path] = []
+    if source_dir is not None:
+        candidates.append((source_dir / clean).resolve())
+    candidates.append((root / clean).resolve())
+    for cand in candidates:
+        if cand.exists() and cand.is_file() and str(cand).startswith(str(root)):
+            meta, _ = parse_frontmatter(cand.read_text(encoding="utf-8"))
+            if meta.get("id"):
+                return str(meta["id"])
+    return Path(clean).stem
+
+
+def simple_markdown_html(
+    md_text: str,
+    wiki_root: Path | None = None,
+    source_dir: Path | None = None,
+) -> str:
     """Enkel sikker HTML-rendering av markdown-wikisider uten ekstra avhengighet (R7)."""
     body = re.sub(r"^---\n.*?\n---\n?", "", md_text, flags=re.DOTALL).strip()
     html_lines: list[str] = []
@@ -105,8 +173,8 @@ def simple_markdown_html(md_text: str) -> str:
         escaped = re.sub(
             r"\[([^\]]+)\]\(([^)]+)\)",
             lambda m: (
-                f'<a href="/moduler/wiki/{m.group(2).removesuffix(".md").split("/")[-1]}">{m.group(1)}</a>'
-                if m.group(2).endswith(".md")
+                f'<a href="/moduler/wiki/{_resolve_wiki_link_id(m.group(2), wiki_root, source_dir)}">{m.group(1)}</a>'
+                if m.group(2).split("#")[0].endswith(".md")
                 else f'<a href="{m.group(2)}" target="_blank" rel="noopener">{m.group(1)}</a>'
             ),
             escaped,
@@ -254,7 +322,11 @@ def page_modules(request: Request) -> HTMLResponse:
 def page_wiki_detail(request: Request, page_id: str) -> HTMLResponse:
     ctx = base_context(request, "modules")
     page = read_page(page_id)
-    html_body = simple_markdown_html(page["content"]) if page.get("found") else "<p>Fant ikke siden.</p>"
+    if page.get("found"):
+        src_dir = (ROOT_DIR / page["path"]).parent
+        html_body = simple_markdown_html(page["content"], source_dir=src_dir)
+    else:
+        html_body = "<p>Fant ikke siden.</p>"
     ctx.update({"page": page, "html_body": html_body, "page_id": page_id})
     return templates.TemplateResponse(request, "wiki_page.html", ctx)
 
@@ -380,25 +452,50 @@ def post_ask_log_error(
 def post_ask_save_comparison(
     title: str = Form(...),
     body: str = Form(...),
-    sources: str = Form("S022"),
+    sources: str = Form(""),
 ) -> RedirectResponse:
+    cite_re = re.compile(r"\[S\d{3,}(?:,\s*S\d{3,})*\]|\[needs new evidence\]")
+    env_wiki = os.getenv("LAERINGSMOTOR_WIKI_DIR")
+    w_root = Path(env_wiki) if env_wiki else (ROOT_DIR / "wiki")
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:48] or "sammenligning"
-    comp_path = ROOT_DIR / "wiki" / "comparisons" / f"{slug}.md"
-    src_list = [s.strip() for s in sources.split(",") if s.strip()] or ["S022"]
+    comp_dir = w_root / "comparisons"
+    comp_dir.mkdir(parents=True, exist_ok=True)
+    comp_path = comp_dir / f"{slug}.md"
+    if comp_path.exists():
+        raise HTTPException(status_code=409, detail=f"Sammenligning '{slug}.md' finnes allerede.")
+
+    src_list = [s.strip() for s in re.split(r"[,\s]+", sources) if re.match(r"^S\d{3,}$", s.strip())]
+    blocks: list[str] = []
+    for block in re.split(r"\n\s*\n", body.strip()):
+        b = block.strip()
+        if not b:
+            continue
+        lines = [line.strip() for line in b.splitlines() if line.strip()]
+        if not all(line.startswith(("#", "-", "|", ">", "```")) for line in lines) and not cite_re.search(b):
+            b = f"{b} [needs new evidence]"
+        blocks.append(b)
+    safe_body = "\n\n".join(blocks) if blocks else "[needs new evidence]"
+    if not src_list and "[needs new evidence]" not in safe_body:
+        safe_body = f"{safe_body}\n\n[needs new evidence]"
+
     today = date.today().isoformat()
+    src_yaml = ", ".join(src_list)
     comp_path.write_text(
         f"---\nid: comparison-{slug}\ntitle: {title}\ntype: comparison\nmodule: M13\n"
-        f"sources: [{', '.join(src_list)}]\nconfidence: medium\nprereqs: []\n"
-        f"exam_domains: []\nupdated: {today}\n---\n\n# {title}\n\n{body}\n",
+        f"sources: [{src_yaml}]\nconfidence: medium\nprereqs: []\n"
+        f"exam_domains: []\nupdated: {today}\n---\n\n# {title}\n\n{safe_body}\n",
         encoding="utf-8",
     )
-    index_file = ROOT_DIR / "wiki" / "index.md"
-    entry = f"- [{title}](comparisons/{slug}.md) ({', '.join(src_list)})\n"
+    index_file = w_root / "index.md"
+    label = f" ({src_yaml})" if src_yaml else " ([needs new evidence])"
+    entry = f"- [{title}](comparisons/{slug}.md){label}\n"
     if index_file.exists() and f"comparisons/{slug}.md" not in index_file.read_text(encoding="utf-8"):
         with index_file.open("a", encoding="utf-8") as fh:
             fh.write(entry)
-    with (ROOT_DIR / "wiki" / "log.md").open("a", encoding="utf-8") as fh:
+    log_file = w_root / "log.md"
+    with log_file.open("a", encoding="utf-8") as fh:
         fh.write(f"- {today}: Lagret sammenligning `comparisons/{slug}.md` fra Spør.\n")
+    index_wiki_to_db(wiki_root=w_root)
     return RedirectResponse(f"/moduler/wiki/comparison-{slug}", status_code=303)
 
 

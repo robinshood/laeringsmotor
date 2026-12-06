@@ -46,7 +46,7 @@ def collect_wiki_pages() -> list[dict[str, Any]]:
                 "html": re.sub(
                     r'href="/moduler/wiki/([^"]+)"',
                     r'href="#modules" onclick="ACTIVE_WIKI_ID=\'\1\'; render(); return false;"',
-                    simple_markdown_html(raw),
+                    simple_markdown_html(raw, wiki_root=wiki_dir, source_dir=md_file.parent),
                 ),
             }
         )

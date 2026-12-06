@@ -123,14 +123,38 @@ def search_wiki(query: str, limit: int = 5, db_path: Path | None = None) -> list
 
 
 def read_page(path_or_id: str, wiki_root: Path | None = None) -> dict[str, Any]:
-    """Leser en side i wiki/ trygt innenfor wiki-mappen."""
+    """Leser en side i wiki/ trygt innenfor wiki-mappen. Slår opp på frontmatter-id først."""
+    import re
+
     base = (wiki_root or (ROOT_DIR / "wiki")).resolve()
-    candidate = (base / path_or_id.removeprefix("wiki/")).resolve()
-    if not candidate.exists():
-        matches = list(base.rglob(f"*{path_or_id}*.md"))
-        if not matches:
-            return {"found": False, "error": f"Fant ikke wikiside for '{path_or_id}'."}
-        candidate = matches[0].resolve()
+    query = path_or_id.strip()
+    candidate: Path | None = None
+
+    # 1. Slå opp på eksakt frontmatter-id først
+    for md_file in sorted(base.rglob("*.md")):
+        rel_str = md_file.relative_to(base).as_posix()
+        if rel_str.startswith("_meta/") or md_file.name in ("index.md", "log.md"):
+            continue
+        text = md_file.read_text(encoding="utf-8")
+        m = re.match(r"^---\n(.*?)\n---", text, flags=re.DOTALL)
+        if m:
+            id_match = re.search(r"^id:\s*[\"']?([^\s\"']+)[\"']?\s*$", m.group(1), flags=re.MULTILINE)
+            if id_match and id_match.group(1) == query:
+                candidate = md_file.resolve()
+                break
+
+    # 2. Fallback til relativ sti eller filnavnstamme
+    if candidate is None:
+        direct = (base / query.removeprefix("wiki/")).resolve()
+        if direct.exists() and direct.is_file():
+            candidate = direct
+        else:
+            stem_matches = [p for p in sorted(base.rglob("*.md")) if p.stem == query]
+            if stem_matches:
+                candidate = stem_matches[0].resolve()
+
+    if candidate is None:
+        return {"found": False, "error": f"Fant ikke wikiside for '{path_or_id}'."}
     if not str(candidate).startswith(str(base)):
         return {"found": False, "error": "Ugyldig sti utenfor wiki/."}
     return {

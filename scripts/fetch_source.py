@@ -48,12 +48,18 @@ def verify_arxiv_paper(arxiv_id: str, expected_title: str) -> dict[str, Any]:
         return {"arxiv_id": arxiv_id, "ok": False, "actual_title": "", "reason": str(exc)}
 
 
-def next_source_id() -> str:
-    existing = sorted(RAW_DIR.glob("S[0-9][0-9][0-9]*"))
-    nums = []
-    for p in existing:
-        m = re.match(r"S(\d+)", p.name)
-        if m:
+def next_source_id(raw_dir: Path | None = None, sources_meta: Path | None = None) -> str:
+    """Finner neste ledige kilde-ID (S###) ved å lese både raw/ og wiki/_meta/sources.md."""
+    r_dir = raw_dir or RAW_DIR
+    s_meta = sources_meta or SOURCES_META
+    nums: list[int] = []
+    if r_dir.exists():
+        for p in r_dir.glob("S[0-9][0-9][0-9]*"):
+            m = re.match(r"S(\d+)", p.name)
+            if m:
+                nums.append(int(m.group(1)))
+    if s_meta.exists():
+        for m in re.finditer(r"^\|\s*S(\d+)\s*\|", s_meta.read_text(encoding="utf-8"), flags=re.MULTILINE):
             nums.append(int(m.group(1)))
     return f"S{(max(nums) + 1) if nums else 1:03d}"
 

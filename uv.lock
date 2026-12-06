@@ -157,6 +157,7 @@ dependencies = [
     { name = "python-multipart" },
     { name = "pyyaml" },
     { name = "uvicorn" },
+    { name = "yt-dlp" },
 ]
 
 [package.dev-dependencies]
@@ -174,6 +175,7 @@ requires-dist = [
     { name = "python-multipart", specifier = ">=0.0.17" },
     { name = "pyyaml", specifier = ">=6.0.2" },
     { name = "uvicorn", specifier = ">=0.32.0" },
+    { name = "yt-dlp", git = "https://github.com/yt-dlp/yt-dlp.git" },
 ]
 
 [package.metadata.requires-dev]
@@ -627,3 +629,8 @@ sdist = { url = "https://files.pythonhosted.org/packages/60/32/ed1b49f4eca183639
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d2/05/3f8e143f2180eb21ed5e28b3c319143960c797c68852744c4d9116480928/uvicorn-0.55.0-py3-none-any.whl", hash = "sha256:bee604c5af6e15fb0584913c632b222c09db1048c26fc05053203207c4b9e37d", size = 87457, upload-time = "2026-11-28T13:03:49.635Z" },
 ]
+
+[[package]]
+name = "yt-dlp"
+version = "2026.12.6"
+source = { git = "https://github.com/yt-dlp/yt-dlp.git#2dac3f3f757706cf711f5dd8cef4ef8a8d845575" }

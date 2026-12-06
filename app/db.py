@@ -8,6 +8,8 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DB_PATH = ROOT_DIR / "data" / "laeringsmotor.db"
+SCHEMA_VERSION = 1
+BUSY_TIMEOUT_MS = 10000
 
 
 def get_db_path() -> Path:
@@ -18,8 +20,10 @@ def get_db_path() -> Path:
 def get_conn(db_path: Path | None = None) -> sqlite3.Connection:
     path = db_path or get_db_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(path), check_same_thread=False)
+    conn = sqlite3.connect(str(path), timeout=BUSY_TIMEOUT_MS / 1000.0, check_same_thread=False)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode = WAL;")
+    conn.execute(f"PRAGMA busy_timeout = {BUSY_TIMEOUT_MS};")
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn
 
@@ -159,10 +163,21 @@ CREATE VIRTUAL TABLE IF NOT EXISTS wiki_fts USING fts5(
 """
 
 
-def init_db(db_path: Path | None = None) -> None:
+def _apply_migrations(conn: sqlite3.Connection) -> int:
+    """Enkel migrasjonskjører basert på PRAGMA user_version uten datatap."""
+    current = int(conn.execute("PRAGMA user_version;").fetchone()[0])
+    if current < 1:
+        conn.executescript(SCHEMA_SQL)
+        conn.execute("PRAGMA user_version = 1;")
+        current = 1
+    return current
+
+
+def init_db(db_path: Path | None = None) -> int:
     conn = get_conn(db_path)
     try:
-        conn.executescript(SCHEMA_SQL)
+        version = _apply_migrations(conn)
         conn.commit()
+        return version
     finally:
         conn.close()

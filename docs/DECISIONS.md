@@ -11,6 +11,7 @@ Hver avhengighet og hvert større arkitekturvalg dokumenteres med én linje (R7)
 - `pyyaml`: Leser startdata (`courses.seed.yaml`, `papers.seed.yaml`, `models.yaml`, `radar_sources.yaml`, `evals/cases.yaml`) og wiki-frontmatter.
 - `httpx`: HTTP-klient for kildehenting, arXiv-verifisering, radar og tynne LLM-kall uten store SDK-er.
 - `python-dotenv`: Leser API-nøkler og leverandørvalg fra `.env`.
+- `yt-dlp`: Henter kvalifiserte YouTube-videometadata (engasjement, tittel, lenke, varighet) til kurs, sertifiseringer og læringsmoduler.
 - `pytest` (dev): Kjører enhetstester, integrasjonstester og røyktester for Robins agentløkke.
 - `ruff` (dev): Rask formatering og linting av Python-kode (brukes i PostToolUse-hook).
 
