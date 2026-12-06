@@ -1,6 +1,6 @@
 # Åpne spørsmål og lint-rapport
 
-Sist kjørt: 2026-12-06. Sider sjekket: 17.
+Sist kjørt: 2026-12-06. Sider sjekket: 18.
 
 ## Funn
 - Foreldreløse sider: 0

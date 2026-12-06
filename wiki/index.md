@@ -24,3 +24,4 @@ Les denne katalogen først ved oppslag (Karpathys LLM Wiki-mønster). Hver side 
 ## Sammenligninger
 
 - [RAG mot LLM Wiki mot eksterne minnelag](comparisons/rag-vs-llm-wiki-vs-memory.md) (`S010`, `S019`, `S020`, `S021`, `S022`)
+- [S001: ReAct](source-summaries/s001.md) (M08)

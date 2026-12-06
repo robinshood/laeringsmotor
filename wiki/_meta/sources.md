@@ -29,3 +29,4 @@
 | S025 | Anthropic: Building Effective Agents | https://www.anthropic.com/engineering/building-effective-agents | read | 2026-12-06 |
 | S026 | EU AI Act Overview (European Commission) | https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai | read | 2026-12-06 |
 | S027 | Anthropic API Pricing and Models | https://docs.anthropic.com/en/docs/about-claude/models | read | 2026-12-06 |
+| S001 | ReAct (arXiv:2210.03629) | https://export.arxiv.org/api/query?id_list=2210.03629 | `2f628f9775e6` | pending-ingest | 2026-12-06 |

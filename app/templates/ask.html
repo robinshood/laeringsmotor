@@ -64,6 +64,23 @@
         <input type="hidden" name="topic" value="{{ question }}" />
         <button type="submit" class="btn-pill sm primary">Legg tema i radarens innboks</button>
       </form>
+      {% else %}
+      <div class="toolbar" style="justify-content:flex-start;">
+        {% if guess %}
+        <form method="post" action="/spor/logg-feil">
+          <input type="hidden" name="question" value="{{ question }}" />
+          <input type="hidden" name="guess" value="{{ guess }}" />
+          <input type="hidden" name="correct_answer" value="{{ answer_block.text[:350] }}" />
+          <button type="submit" class="btn-pill sm">Gjetningen var feil (logg i feilbank)</button>
+        </form>
+        {% endif %}
+        <form method="post" action="/spor/lagre-sammenligning">
+          <input type="hidden" name="title" value="{{ question[:80] }}" />
+          <input type="hidden" name="body" value="{{ answer_block.text }}" />
+          <input type="hidden" name="sources" value="{% for h in answer_block.hits %}{{ h.sources }}{% if not loop.last %}, {% endif %}{% endfor %}" />
+          <button type="submit" class="btn-pill sm">Lagre som wikisammenligning</button>
+        </form>
+      </div>
       {% endif %}
       <div style="font-size:11.5px; color:var(--text-soft);">
         Modell: {{ answer_block.meta.model }} · Varighet: {{ answer_block.meta.duration_ms }} ms · Kost: ${{ answer_block.meta.cost_usd }}

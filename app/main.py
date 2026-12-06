@@ -34,7 +34,13 @@ from memory.adapter import LocalMemoryAdapter
 
 load_dotenv(ROOT_DIR / ".env")
 
-app = FastAPI(title="Læringsmotor", version="1.0.0")
+@contextlib.asynccontextmanager
+async def lifespan(_app: FastAPI):
+    seed_all()
+    yield
+
+
+app = FastAPI(title="Læringsmotor", version="1.0.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=str(ROOT_DIR / "app" / "static")), name="static")
 templates = Jinja2Templates(directory=str(ROOT_DIR / "app" / "templates"))
 
@@ -55,11 +61,6 @@ MODULES_META = [
     ("M14", "Økonomi og marked", "Tokenpriser, modellnivåer, caching og batch"),
     ("M15", "Regulering", "EU AI Act, GDPR og datalagring i Norden"),
 ]
-
-
-@app.on_event("startup")
-def on_startup() -> None:
-    seed_all()
 
 
 def base_context(request: Request, active_nav: str) -> dict[str, Any]:
@@ -359,6 +360,46 @@ def post_ask_to_radar(topic: str = Form(...)) -> RedirectResponse:
     finally:
         conn.close()
     return RedirectResponse("/radar", status_code=303)
+
+
+@app.post("/spor/logg-feil")
+def post_ask_log_error(
+    question: str = Form(...),
+    guess: str = Form(...),
+    correct_answer: str = Form(...),
+) -> RedirectResponse:
+    LocalMemoryAdapter().remember(
+        "error",
+        question,
+        {"question": question, "robin_answer": guess, "correct_answer": correct_answer[:400]},
+    )
+    return RedirectResponse("/drill", status_code=303)
+
+
+@app.post("/spor/lagre-sammenligning")
+def post_ask_save_comparison(
+    title: str = Form(...),
+    body: str = Form(...),
+    sources: str = Form("S022"),
+) -> RedirectResponse:
+    slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:48] or "sammenligning"
+    comp_path = ROOT_DIR / "wiki" / "comparisons" / f"{slug}.md"
+    src_list = [s.strip() for s in sources.split(",") if s.strip()] or ["S022"]
+    today = date.today().isoformat()
+    comp_path.write_text(
+        f"---\nid: comparison-{slug}\ntitle: {title}\ntype: comparison\nmodule: M13\n"
+        f"sources: [{', '.join(src_list)}]\nconfidence: medium\nprereqs: []\n"
+        f"exam_domains: []\nupdated: {today}\n---\n\n# {title}\n\n{body}\n",
+        encoding="utf-8",
+    )
+    index_file = ROOT_DIR / "wiki" / "index.md"
+    entry = f"- [{title}](comparisons/{slug}.md) ({', '.join(src_list)})\n"
+    if index_file.exists() and f"comparisons/{slug}.md" not in index_file.read_text(encoding="utf-8"):
+        with index_file.open("a", encoding="utf-8") as fh:
+            fh.write(entry)
+    with (ROOT_DIR / "wiki" / "log.md").open("a", encoding="utf-8") as fh:
+        fh.write(f"- {today}: Lagret sammenligning `comparisons/{slug}.md` fra Spør.\n")
+    return RedirectResponse(f"/moduler/wiki/comparison-{slug}", status_code=303)
 
 
 @app.get("/drill", response_class=HTMLResponse)

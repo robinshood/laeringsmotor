@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -42,7 +43,11 @@ def collect_wiki_pages() -> list[dict[str, Any]]:
                 "path": f"wiki/{rel}",
                 "excerpt": body.strip().splitlines()[0][:240] if body.strip() else "",
                 "plain": body.strip(),
-                "html": simple_markdown_html(raw),
+                "html": re.sub(
+                    r'href="/moduler/wiki/([^"]+)"',
+                    r'href="#modules" onclick="ACTIVE_WIKI_ID=\'\1\'; render(); return false;"',
+                    simple_markdown_html(raw),
+                ),
             }
         )
     return pages
