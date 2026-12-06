@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Wikiside · Læringsmotor{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Kunnskapsbase (LLM Wiki)</h1>
+    <p class="page-subtitle">Filsti: <code>{{ page.path or page_id }}</code></p>
+  </div>
+  <div class="toolbar">
+    <a href="/moduler" class="btn-pill">Tilbake til moduler</a>
+    <a href="/drill" class="btn-pill primary">Drill begrepet</a>
+  </div>
+</div>
+
+<article class="glass-card glass-card-strong wiki-prose">
+  {{ html_body | safe }}
+</article>
+{% endblock %}

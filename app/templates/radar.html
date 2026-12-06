@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Radar og kostlogg · Læringsmotor{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Radar, ukessammendrag og kostlogg</h1>
+    <p class="page-subtitle">Godkjenn eller avvis radarfunn med ett trykk (R8). Godkjente kurs legges rett i kurskatalogen.</p>
+  </div>
+</div>
+
+{% if weekly_digest %}
+<div class="glass-card glass-card-strong">
+  <h3 style="margin-top:0;">Ukentlig sammendrag (maks 5 punkter)</h3>
+  <ul style="margin:0; padding-left:18px; line-height:1.7; font-size:14px;">
+    {% for w in weekly_digest %}
+    <li><span class="tag">{{ w.item_type }}</span> <strong><a href="{{ w.url }}" target="_blank" rel="noopener">{{ w.title }}</a></strong>: {{ w.reason }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="glass-card">
+  <h3 style="margin-top:0;">Radarinnboks ({{ radar_items|length }})</h3>
+  <table class="data-table">
+    <thead><tr><th>Type</th><th>Funn</th><th>Prioritet</th><th>Status</th><th>Handling</th></tr></thead>
+    <tbody>
+      {% for item in radar_items %}
+      <tr>
+        <td><span class="tag">{{ item.item_type }}</span></td>
+        <td>
+          <strong><a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a></strong>
+          <div style="font-size:12px; color:var(--text-soft);">{{ item.provider }} · {{ item.reason }}</div>
+        </td>
+        <td><span class="tag {% if item.priority == 'immediate' %}free{% endif %}">{{ item.priority }}</span></td>
+        <td>{{ item.status }}</td>
+        <td>
+          {% if item.status == 'ny' %}
+          <form method="post" action="/radar/{{ item.id }}/decide" style="display:flex; gap:6px;">
+            <button name="decision" value="godkjent" class="btn-pill sm primary">Godkjenn</button>
+            <button name="decision" value="avvist" class="btn-pill sm">Avvis</button>
+          </form>
+          {% else %}
+          <span style="font-size:12px; color:var(--text-soft);">Behandlet</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="glass-card">
+  <h3 style="margin-top:0;">Kostlogg per modell (<code>llm_calls</code>)</h3>
+  {% if cost_rows %}
+  <table class="data-table">
+    <thead><tr><th>Leverandør</th><th>Modell</th><th>Kall</th><th>Tokens inn</th><th>Tokens ut</th><th>Beregnet USD</th></tr></thead>
+    <tbody>
+      {% for row in cost_rows %}
+      <tr>
+        <td>{{ row.provider }}</td>
+        <td><code>{{ row.model }}</code></td>
+        <td>{{ row.calls }}</td>
+        <td>{{ row.tokens_in }}</td>
+        <td>{{ row.tokens_out }}</td>
+        <td>${{ row.total_cost_usd }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="page-subtitle">Ingen LLM-kall logget ennå. Prøv Spør-siden for å se kostloggen vokse.</p>
+  {% endif %}
+</div>
+{% endblock %}

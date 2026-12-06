@@ -1,0 +1,297 @@
+# Kurs- og sertifiseringskatalog (startdata)
+as_of: "2026-12-06"
+
+courses:
+  - id: "harvard-cs50-ai"
+    title: "CS50's Introduction to AI with Python"
+    provider: "Harvard"
+    url: "https://cs50.harvard.edu/ai/"
+    price: "Gratis"
+    is_free: true
+    level: "grunnleggende"
+    hours: 40
+    module: "M01"
+    gives_certificate: true
+    source: "VERIFISERT (BYGGEINSTRUKS kap. 15)"
+    notes: "Gratis kursbevis ved bestått innlevering."
+    as_of: "2026-12-06"
+
+  - id: "mit-6s191"
+    title: "6.S191 Introduction to Deep Learning"
+    provider: "MIT"
+    url: "https://introtodeeplearning.com/"
+    price: "Gratis"
+    is_free: true
+    level: "grunnleggende"
+    hours: 20
+    module: "M01"
+    gives_certificate: false
+    source: "VERIFISERT (BYGGEINSTRUKS kap. 15)"
+    notes: "Ny runde hver januar med åpne forelesninger og laber."
+    as_of: "2026-12-06"
+
+  - id: "stanford-cs336"
+    title: "CS336 Language Modeling from Scratch"
+    provider: "Stanford"
+    url: "https://stanford-cs336.github.io/"
+    price: "Gratis"
+    is_free: true
+    level: "avansert"
+    hours: 45
+    module: "M01"
+    gives_certificate: false
+    source: "VERIFISERT (BYGGEINSTRUKS kap. 15)"
+    notes: "Forelesninger på YouTube, dypdykk i trening og skalering."
+    as_of: "2026-12-06"
+
+  - id: "stanford-cs224n"
+    title: "CS224N NLP with Deep Learning"
+    provider: "Stanford"
+    url: "https://web.stanford.edu/class/cs224n/"
+    price: "Gratis"
+    is_free: true
+    level: "middels"
+    hours: 35
+    module: "M01"
+    gives_certificate: false
+    source: "VERIFISERT (BYGGEINSTRUKS kap. 15)"
+    notes: "Eldre opptak og pensum fritt tilgjengelig."
+    as_of: "2026-12-06"
+
+  - id: "stanford-cs25"
+    title: "CS25 Transformers United"
+    provider: "Stanford"
+    url: "https://web.stanford.edu/class/cs25/"
+    price: "Gratis"
+    is_free: true
+    level: "middels"
+    hours: 15
+    module: "M02"
+    gives_certificate: false
+    source: "VERIFISERT (BYGGEINSTRUKS kap. 15)"
+    notes: "Åpne direktesendinger og gjesteforelesninger om transformere."
+    as_of: "2026-12-06"
+
+  - id: "berkeley-agentic-mooc"
+    title: "Agentic AI MOOC"
+    provider: "UC Berkeley"
+    url: "https://agenticai-learning.org/f25"
+    price: "Gratis"
+    is_free: true
+    level: "middels"
+    hours: 25
+    module: "M08"
+    gives_certificate: false
+    source: "VERIFISERT (BYGGEINSTRUKS kap. 15)"
+    notes: "Opptak og forelesningsmateriell tilgjengelig for nye deltakere."
+    as_of: "2026-12-06"
+
+  - id: "fastai-practical-dl"
+    title: "Practical Deep Learning for Coders"
+    provider: "fast.ai"
+    url: "https://course.fast.ai/"
+    price: "Gratis"
+    is_free: true
+    level: "grunnleggende"
+    hours: 30
+    module: "M03"
+    gives_certificate: false
+    source: "VERIFISERT (BYGGEINSTRUKS kap. 15)"
+    notes: "Praktisk top-down innføring i dyp læring."
+    as_of: "2026-12-06"
+
+  - id: "anthropic-claude-code-101"
+    title: "Anthropic Academy: Claude Code 101 & in Action"
+    provider: "Anthropic"
+    url: "https://anthropic.skilljar.com/"
+    price: "Gratis"
+    is_free: true
+    level: "grunnleggende"
+    hours: 8
+    module: "M09"
+    gives_certificate: true
+    source: "VERIFISERT (BYGGEINSTRUKS kap. 15)"
+    notes: "Gratis med kursbevis fra Anthropic Academy."
+    as_of: "2026-12-06"
+
+  - id: "anthropic-building-api"
+    title: "Anthropic Academy: Building with the Claude API"
+    provider: "Anthropic"
+    url: "https://anthropic.skilljar.com/"
+    price: "Gratis"
+    is_free: true
+    level: "middels"
+    hours: 10
+    module: "M08"
+    gives_certificate: true
+    source: "VERIFISERT (BYGGEINSTRUKS kap. 15)"
+    notes: "Dekker verktøybruk, strukturert output og evals."
+    as_of: "2026-12-06"
+
+  - id: "anthropic-mcp-skills"
+    title: "Anthropic Academy: Introduction to MCP, MCP Advanced & Agent Skills"
+    provider: "Anthropic"
+    url: "https://anthropic.skilljar.com/"
+    price: "Gratis"
+    is_free: true
+    level: "middels"
+    hours: 12
+    module: "M08"
+    gives_certificate: true
+    source: "VERIFISERT (BYGGEINSTRUKS kap. 15)"
+    notes: "Dekker MCP-servere, verktøydesign og gjenbrukbare Agent Skills."
+    as_of: "2026-12-06"
+
+  - id: "anthropic-cca-f"
+    title: "Claude Certified Architect Foundations (CCA-F)"
+    provider: "Anthropic"
+    url: "https://anthropic.skilljar.com/"
+    price: "Avventer partnerstatus"
+    is_free: false
+    level: "avansert"
+    hours: 30
+    module: "M08"
+    gives_certificate: true
+    source: "ESTIMERT (avventer partnerstatus)"
+    notes: "Sertifisering. Vekter M08, M09, M02 og M13. Merknad: avventer partnerstatus."
+    as_of: "2026-12-06"
+
+  - id: "ms-ab-620"
+    title: "Microsoft Certification: AB-620"
+    provider: "Microsoft"
+    url: "https://learn.microsoft.com/en-us/credentials/"
+    price: "Proktorert eksamen"
+    is_free: false
+    level: "middels"
+    hours: 25
+    module: "M10"
+    gives_certificate: true
+    source: "VERIFISERT (BYGGEINSTRUKS kap. 15)"
+    notes: "Sertifiseringskandidat fra Robins plan."
+    as_of: "2026-12-06"
+
+  - id: "ms-ab-731"
+    title: "Microsoft Certification: AB-731"
+    provider: "Microsoft"
+    url: "https://learn.microsoft.com/en-us/credentials/"
+    price: "Proktorert eksamen"
+    is_free: false
+    level: "middels"
+    hours: 25
+    module: "M11"
+    gives_certificate: true
+    source: "VERIFISERT (BYGGEINSTRUKS kap. 15)"
+    notes: "Sertifiseringskandidat fra Robins plan."
+    as_of: "2026-12-06"
+
+  - id: "ms-ab-100"
+    title: "Microsoft Certification: AB-100"
+    provider: "Microsoft"
+    url: "https://learn.microsoft.com/en-us/credentials/"
+    price: "Proktorert eksamen"
+    is_free: false
+    level: "grunnleggende"
+    hours: 20
+    module: "M08"
+    gives_certificate: true
+    source: "VERIFISERT (BYGGEINSTRUKS kap. 15)"
+    notes: "Sertifiseringskandidat fra Robins plan."
+    as_of: "2026-12-06"
+
+  - id: "hf-agents-course"
+    title: "Hugging Face Learn: Agents, LLM & MCP Courses"
+    provider: "Hugging Face"
+    url: "https://huggingface.co/learn"
+    price: "Gratis"
+    is_free: true
+    level: "grunnleggende"
+    hours: 18
+    module: "M08"
+    gives_certificate: true
+    source: "ESTIMERT (verifiseres ved HTTP-sjekk)"
+    notes: "Gratis praktiske løp med kursbevis for LLM, agenter og MCP."
+    as_of: "2026-12-06"
+
+  - id: "karpathy-zero-to-hero"
+    title: "Neural Networks: Zero to Hero"
+    provider: "Andrej Karpathy"
+    url: "https://karpathy.ai/zero-to-hero.html"
+    price: "Gratis"
+    is_free: true
+    level: "middels"
+    hours: 16
+    module: "M01"
+    gives_certificate: false
+    source: "ESTIMERT (verifiseres ved HTTP-sjekk)"
+    notes: "Bygg mikrograd, makemore og GPT fra bunnen av i Python."
+    as_of: "2026-12-06"
+
+  - id: "deeplearning-short-courses"
+    title: "DeepLearning.AI Short Courses (Evals, Agents, RAG)"
+    provider: "DeepLearning.AI"
+    url: "https://www.deeplearning.ai/short-courses/"
+    price: "Gratis"
+    is_free: true
+    level: "grunnleggende"
+    hours: 12
+    module: "M11"
+    gives_certificate: false
+    source: "ESTIMERT (verifiseres ved HTTP-sjekk)"
+    notes: "Korte praktiske kurs på 1 til 2 timer per tema."
+    as_of: "2026-12-06"
+
+  - id: "mit-65940-efficient-ml"
+    title: "MIT 6.5940 TinyML and Efficient Deep Learning Computing"
+    provider: "MIT"
+    url: "https://efficientml.ai/"
+    price: "Gratis"
+    is_free: true
+    level: "avansert"
+    hours: 30
+    module: "M06"
+    gives_certificate: false
+    source: "ESTIMERT (verifiseres ved HTTP-sjekk)"
+    notes: "Kvantisering, beskjæring, destillering og effektiv inferens."
+    as_of: "2026-12-06"
+
+  - id: "stanford-cs229"
+    title: "Stanford CS229 Machine Learning"
+    provider: "Stanford"
+    url: "https://cs229.stanford.edu/"
+    price: "Gratis"
+    is_free: true
+    level: "middels"
+    hours: 40
+    module: "M01"
+    gives_certificate: false
+    source: "ESTIMERT (verifiseres ved HTTP-sjekk)"
+    notes: "Klassisk matematisk grunnlag for maskinlæring."
+    as_of: "2026-12-06"
+
+  - id: "google-cloud-genai"
+    title: "Google Cloud Skills: Generative AI Learning Path"
+    provider: "Google Cloud"
+    url: "https://www.cloudskillsboost.google/paths/118"
+    price: "Gratis"
+    is_free: true
+    level: "grunnleggende"
+    hours: 10
+    module: "M14"
+    gives_certificate: true
+    source: "ESTIMERT (verifiseres ved HTTP-sjekk)"
+    notes: "Innføring i generativ AI og skydrift med ferdighetsmerker."
+    as_of: "2026-12-06"
+
+  - id: "nvidia-dli"
+    title: "NVIDIA Deep Learning Institute (Gratis grunnkurs)"
+    provider: "NVIDIA"
+    url: "https://www.nvidia.com/en-us/training/"
+    price: "Gratis / betalt"
+    is_free: true
+    level: "middels"
+    hours: 8
+    module: "M07"
+    gives_certificate: true
+    source: "ESTIMERT (verifiseres ved HTTP-sjekk)"
+    notes: "GPU-arkitektur, CUDA-grunnlag og inferensoptimalisering."
+    as_of: "2026-12-06"

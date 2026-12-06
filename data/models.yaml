@@ -1,0 +1,54 @@
+# Modellregister og standardverdier for kalkulator (R6: lagres med as_of og kilde).
+as_of: "2026-12-06"
+stale_after_days: 60
+
+models:
+  - id: "gemini-4-neon"
+    provider: "google"
+    display_name: "Gemini 4 Neon"
+    input_usd_per_1m: 1.25
+    output_usd_per_1m: 5.00
+    status: "ESTIMERT"
+    source: "https://aistudio.google.com/models/neon"
+    as_of: "2026-12-06"
+
+  - id: "claude-sonnet-4-6"
+    provider: "anthropic"
+    display_name: "Claude Sonnet"
+    input_usd_per_1m: 3.00
+    output_usd_per_1m: 15.00
+    status: "ESTIMERT"
+    source: "https://docs.anthropic.com/en/docs/about-claude/models"
+    as_of: "2026-12-06"
+
+  - id: "claude-haiku-4-5"
+    provider: "anthropic"
+    display_name: "Claude Haiku"
+    input_usd_per_1m: 0.80
+    output_usd_per_1m: 4.00
+    status: "ESTIMERT"
+    source: "https://docs.anthropic.com/en/docs/about-claude/models"
+    as_of: "2026-12-06"
+
+  - id: "local-qwen-3b-q4"
+    provider: "openai_compat"
+    display_name: "Lokal 3B Q4 (CPU / Ollama)"
+    input_usd_per_1m: 0.00
+    output_usd_per_1m: 0.00
+    status: "DERIVED"
+    source: "docs/HARDWARE.md"
+    as_of: "2026-12-06"
+
+calculator_defaults:
+  as_of: "2026-12-06"
+  source: "https://docs.anthropic.com/en/docs/about-claude/models og SSB strømpris (ESTIMERT)"
+  tokens_per_day_input: 500000
+  tokens_per_day_output: 150000
+  api_input_usd_per_1m: 1.25
+  api_output_usd_per_1m: 5.00
+  usd_to_nok: 10.80
+  hardware_cost_nok: 35000
+  hardware_watts: 350
+  electricity_nok_per_kwh: 1.50
+  utilization_hours_per_day: 6
+  hardware_lifetime_months: 36

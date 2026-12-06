@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Hjem · Læringsmotor{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Læringsmotor</h1>
+    <p class="page-subtitle">Uke {{ timeline.week_number }} i planen · {{ timeline.days_to_deadline }} dager til frist 26. februar 2027</p>
+  </div>
+  <div class="toolbar">
+    <a href="/drill" class="btn-pill primary">Start dagens drill</a>
+    <a href="/spor" class="btn-pill">Still spørsmål</a>
+  </div>
+</div>
+
+{% if timeline.stop_rule_triggered %}
+<div class="alert-banner warn">
+  <strong>Stoppregel aktivert (1. januar 2027):</strong> Robins agentløkke i <code>agent/loop.py</code> består ikke røyktesten ennå.
+  Forslag til kutt: utsett modul M04, M07 og M14, og fokuser 100 % på <code>agent/loop.py</code>, 15 eval-tilfeller og én valgt sertifisering.
+</div>
+{% endif %}
+
+<div class="alert-banner">
+  <strong>Neste handling:</strong> {{ next_action }}
+</div>
+
+<div class="kpi-grid">
+  <div class="glass-card glass-card-strong">
+    <div class="kpi-label"><span>Poeng (innsats)</span><span class="tag">Ledger</span></div>
+    <div class="kpi-value-row">
+      <div class="kpi-value">{{ progress.points }}</div>
+      <span class="kpi-pill ok">{{ progress.courses_completed }}/{{ progress.courses_total }} kurs</span>
+    </div>
+  </div>
+
+  <div class="glass-card">
+    <div class="kpi-label"><span>Forfalte drill</span><span class="tag">Nivå</span></div>
+    <div class="kpi-value-row">
+      <div class="kpi-value">{{ progress.due_drills }}</div>
+      <span class="kpi-pill">{{ progress.errors_count }} i feilbank</span>
+    </div>
+  </div>
+
+  <div class="glass-card">
+    <div class="kpi-label"><span>Stoppregel (1. jan 2027)</span><span class="tag">Port</span></div>
+    <div class="kpi-value-row">
+      <div class="kpi-value">{{ timeline.days_to_stop_rule }}</div>
+      <span class="kpi-pill {% if agent_ready %}ok{% else %}warn{% endif %}">
+        {% if agent_ready %}Løkke klar{% else %}dager igjen{% endif %}
+      </span>
+    </div>
+  </div>
+
+  <div class="glass-card">
+    <div class="kpi-label"><span>Robins agentløkke</span><span class="tag">R1</span></div>
+    <div class="kpi-value-row">
+      <div class="kpi-value">{% if agent_ready %}Klar{% else %}Stubb{% endif %}</div>
+      <span class="kpi-pill"><code>agent/loop.py</code></span>
+    </div>
+  </div>
+</div>
+
+<div class="glass-card">
+  <div class="toolbar" style="margin-bottom: 14px;">
+    <div>
+      <h2 style="margin:0; font-size:18px;">Dokumentert nivå per modul (M01 til M15)</h2>
+      <p class="page-subtitle" style="margin:3px 0 0;">Kun drill på minst to ulike dager (mestring >= 0,8) flytter nivået.</p>
+    </div>
+    <a href="/moduler" class="btn-pill sm">Åpne pensumkart</a>
+  </div>
+  <div class="grid-3">
+    {% for mod in progress.modules %}
+    <div style="background: rgba(255,255,255,0.58); padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.85);">
+      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:6px;">
+        <span>{{ mod.module }}</span>
+        <span>{{ mod.level }} %</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width: {{ mod.level }}%;"></div></div>
+      <div style="font-size:11.5px; color: var(--text-soft); margin-top:6px;">
+        {{ mod.mastered_concepts }} av {{ mod.total_concepts }} begreper mestret
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="glass-card">
+    <h3 style="margin-top:0;">Siste poenghendelser</h3>
+    {% if recent_points %}
+    <ul style="padding-left: 18px; margin:0; font-size:13.5px; line-height:1.7;">
+      {% for p in recent_points %}
+      <li><strong>+{{ p.points }}p</strong> · {{ p.event }} <span style="color:var(--text-soft)">({{ p.created_at }})</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="page-subtitle">Ingen poeng ført ennå. Fullfør et kurs, last opp et diplom eller kjør evals.</p>
+    {% endif %}
+  </div>
+
+  <div class="glass-card">
+    <h3 style="margin-top:0;">Eval-historikk (<code>evals/run.py</code>)</h3>
+    {% if recent_evals %}
+    <ul style="padding-left: 18px; margin:0; font-size:13.5px; line-height:1.7;">
+      {% for e in recent_evals %}
+      <li><code>{{ e.git_commit }}</code>: <strong>{{ e.passed }}/{{ e.total }}</strong> bestått ({{ e.ran_at }})</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="page-subtitle">Kjør <code>uv run python evals/run.py</code> for å logge før- og etter-score mot git-commit.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Drill og feilbank · Læringsmotor{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Drill og feilbank</h1>
+    <p class="page-subtitle">Fem spørsmål per økt. Intervaller: 1, 3, 7, 16 og 35 dager. Feil svar nullstiller til 1 dag.</p>
+  </div>
+  <a href="/drill" class="btn-pill">Ny runde (5 spørsmål)</a>
+</div>
+
+{% if results %}
+<div class="glass-card glass-card-strong">
+  <h2 style="margin-top:0;">Resultat fra runden</h2>
+  <div style="display:flex; flex-direction:column; gap:12px;">
+    {% for r in results %}
+    <div style="padding:12px 14px; border-radius:14px; background:rgba(255,255,255,0.68); border:1px solid rgba(255,255,255,0.9);">
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <strong>{{ r.question }}</strong>
+        <span class="kpi-pill {% if r.is_correct %}ok{% else %}bad{% endif %}">
+          {% if r.is_correct %}Riktig{% else %}Lagt i feilbank{% endif %}
+        </span>
+      </div>
+      <div style="font-size:13px; margin-top:6px;">Ditt svar: {{ r.robin_answer or '(tomt)' }}</div>
+      <div style="font-size:13px; margin-top:4px; color:var(--ruri-700);"><strong>Fasit [{{ r.source_id }}]:</strong> {{ r.answer_key }}</div>
+      <div style="font-size:11.5px; color:var(--text-soft); margin-top:4px;">Mestring: {{ (r.score * 100)|int }} % · Neste repetisjon: {{ r.next_review }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if drills %}
+<form method="post" action="/drill/submit" style="display:flex; flex-direction:column; gap:14px;">
+  {% for d in drills %}
+  <div class="glass-card">
+    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+      <span class="tag">{{ d.module }} · {{ d.concept_title }}</span>
+      <span style="font-size:12px; color:var(--text-soft);">Kilde: {{ d.source_id }}</span>
+    </div>
+    <p style="font-weight:600; margin:0 0 10px;">{{ loop.index }}. {{ d.question }}</p>
+    <textarea class="glass-textarea" name="ans_{{ d.id }}" rows="2" placeholder="Skriv svaret ditt her..."></textarea>
+  </div>
+  {% endfor %}
+  <div><button type="submit" class="btn-pill primary">Rett alle fem svar</button></div>
+</form>
+{% endif %}
+
+<div class="glass-card">
+  <h3 style="margin-top:0;">Feilbank ({{ errors|length }} siste)</h3>
+  {% if errors %}
+  <table class="data-table">
+    <thead><tr><th>Dato</th><th>Spørsmål</th><th>Ditt svar</th><th>Fasit</th></tr></thead>
+    <tbody>
+      {% for e in errors %}
+      <tr>
+        <td>{{ e.created_at }}</td>
+        <td>{{ e.question }}</td>
+        <td>{{ e.robin_answer }}</td>
+        <td>{{ e.correct_answer }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="page-subtitle">Feilbanken er tom. Bra jobbet!</p>
+  {% endif %}
+</div>
+{% endblock %}

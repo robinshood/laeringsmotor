@@ -1,0 +1,14 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+credentials/*
+!credentials/.gitkeep
+site/dist/
+.DS_Store

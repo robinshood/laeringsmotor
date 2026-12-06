@@ -1,0 +1,175 @@
+# Drillspørsmål koblet til begreper og kilde-ID (32 spørsmål på tvers av M01 til M15)
+drills:
+  - concept_id: "concept-agent-loop"
+    source_id: "S025"
+    question: "Hva er hovedforskjellen mellom ett enkelt modellkall og en AI-agent?"
+    answer_key: "En agent kjører i en løkke der modellen dynamisk velger og kaller verktøy, leser observasjoner og gjentar til oppgaven er løst eller maks antall steg nås."
+    keywords: ["løkke", "verktøy", "steg", "observasjon"]
+
+  - concept_id: "concept-agent-loop"
+    source_id: "S001"
+    question: "Hva kombinerer ReAct-mønsteret i hvert steg av en agentløkke?"
+    answer_key: "ReAct veksler mellom resonnering (tanke) og handling (verktøykall) basert på observasjoner fra omgivelsene."
+    keywords: ["resonnering", "handling", "verktøy", "observasjon"]
+
+  - concept_id: "concept-mcp"
+    source_id: "S023"
+    question: "Hvilket problem løser Model Context Protocol (MCP) for agenter?"
+    answer_key: "MCP gir én åpen standard mellom agentklienter og verktøyservere slik at verktøyintegrasjoner kan gjenbrukes uten spesialkode per klient."
+    keywords: ["standard", "verktøy", "server", "klient", "gjenbruk"]
+
+  - concept_id: "concept-mcp"
+    source_id: "S023"
+    question: "Gjør MCP alene verktøykallene dine sikre mot prompt injection?"
+    answer_key: "Nei, tilgangskontroll, parametervalidering og beskyttelse mot prompt injection må fortsatt implementeres i serveren og vertsmiljøet."
+    keywords: ["nei", "tilgang", "validering", "sikkerhet"]
+
+  - concept_id: "concept-eval-harness"
+    source_id: "S003"
+    question: "Hvorfor bør et eval-sett kjøres før og etter hver endring og logges mot git-commit?"
+    answer_key: "For å måle faktisk forbedring objektivt og fange opp regresjoner i eldre testtilfeller umiddelbart."
+    keywords: ["regresjon", "måle", "forbedring", "commit"]
+
+  - concept_id: "concept-eval-harness"
+    source_id: "S003"
+    question: "Hva menes med «agent washing» i AI-markedet?"
+    answer_key: "Når leverandører fremstiller enkle arbeidsflyter eller håndplukkede demoer som autonome agenter uten etterprøvbare evals."
+    keywords: ["demo", "arbeidsflyt", "eval", "markedsføring"]
+
+  - concept_id: "concept-hooks-skills"
+    source_id: "S024"
+    question: "Hva skiller en instruksfil (AGENTS.md) fra en PreToolUse-hook i agentstyring?"
+    answer_key: "Instruksfiler er sannsynlighetsbaserte bønner til modellen, mens en hook kjører deterministisk kode som fysisk kan blokkere uønskede handlinger."
+    keywords: ["deterministisk", "blokkere", "kode", "bønn"]
+
+  - concept_id: "concept-hooks-skills"
+    source_id: "S024"
+    question: "Hvilken exit-kode returnerer en Claude Code PreToolUse-hook når den blokkerer en endring?"
+    answer_key: "Kode 2, sammen med en tydelig forklaring på stderr til modellen om hvilken regel som ble brutt."
+    keywords: ["2", "kode", "stderr", "blokker"]
+
+  - concept_id: "concept-attention"
+    source_id: "S004"
+    question: "Hva gjør self-attention-mekanismen i en transformer?"
+    answer_key: "Den lar hvert token vekte betydningen av alle andre tokens i kontekstvinduet parallelt ved hjelp av Query, Key og Value."
+    keywords: ["token", "kontekst", "query", "key", "value", "vekte"]
+
+  - concept_id: "concept-attention"
+    source_id: "S005"
+    question: "Hvilke tre hovedfaktorer styrer ytelsesforbedring ifølge skaleringslover for språkmodeller?"
+    answer_key: "Mengden regnekraft (compute), antall parametere og størrelsen på treningsdatasettet."
+    keywords: ["regnekraft", "parametere", "data", "compute"]
+
+  - concept_id: "concept-reasoning"
+    source_id: "S006"
+    question: "Hva oppnår Chain of Thought (CoT) ved å la modellen skrive mellomsteg?"
+    answer_key: "Modellen bruker ekstra utdatatokens på å bryte komplekse oppgaver ned i trinn, noe som øker nøyaktigheten i logikk og regning."
+    keywords: ["mellomsteg", "trinn", "tokens", "nøyaktighet"]
+
+  - concept_id: "concept-reasoning"
+    source_id: "S009"
+    question: "Viser den synlige tankerekken til en resonneringsmodell alltid nøyaktig hvorfor den svarte som den gjorde?"
+    answer_key: "Nei, forskning viser at tankerekken kan utelate hint eller faktorer som faktisk påvirket svaret (manglende faithfulness)."
+    keywords: ["nei", "utelate", "faithfulness", "påvirket"]
+
+  - concept_id: "concept-adaptation"
+    source_id: "S010"
+    question: "Når bør du velge RAG fremfor finjustering?"
+    answer_key: "Bruk RAG når modellen trenger ferske, skiftende fakta og sporbare kildehenvisninger, og finjustering for konsistent stil eller format."
+    keywords: ["ferske", "fakta", "kilde", "stil"]
+
+  - concept_id: "concept-adaptation"
+    source_id: "S012"
+    question: "Hva tilfører QLoRA sammenlignet med vanlig LoRA?"
+    answer_key: "QLoRA kvantiserer den frosne grunnmodellen til 4 bit under trening slik at finjustering krever mye mindre GPU-minne."
+    keywords: ["4 bit", "kvantiser", "minne", "gpu"]
+
+  - concept_id: "concept-data-moat"
+    source_id: "S003"
+    question: "Hvorfor gir egne eval-datasett et sterkere konkurransefortrinn enn bare tilgang til nyeste modell?"
+    answer_key: "Alle kan leie samme modell via API, mens egne domenedata og eval-datasett lar deg måle og forbedre reell feilrate for dine brukere."
+    keywords: ["api", "domene", "feilrate", "måle"]
+
+  - concept_id: "concept-open-vs-closed"
+    source_id: "S014"
+    question: "Hvilke to uavhengige akser bør du skille mellom når du vurderer åpne vekter mot lukkede API-er?"
+    answer_key: "Lisens (åpne vekter eller lukket modell) og drift (egen maskinvare eller administrert sky-API)."
+    keywords: ["lisens", "drift", "åpne", "api"]
+
+  - concept_id: "concept-kv-cache"
+    source_id: "S008"
+    question: "Omtrent hvor mye minne krever vektene til en 27B-modell kvantisert til 4 bit?"
+    answer_key: "Omtrent 13,5 GB for selve vektene (27 milliarder x 4 bit / 8), pluss ekstra minne til KV-cache under inferens."
+    keywords: ["13,5", "13.5", "gb", "kv-cache"]
+
+  - concept_id: "concept-kv-cache"
+    source_id: "S014"
+    question: "Hva løser PagedAttention i serveringsmotorer som vLLM?"
+    answer_key: "PagedAttention deler KV-cachen i faste minneblokker slik at minnefragmentering elimineres og flere samtidige forespørsler får plass."
+    keywords: ["kv-cache", "minne", "blokker", "fragmentering"]
+
+  - concept_id: "concept-gpu-hardware"
+    source_id: "S015"
+    question: "Hva er oftest flaskehalsen for tokens per sekund ved enkeltbruker-inferens på GPU?"
+    answer_key: "Minnebåndbredden (GB/s fra HBM), fordi alle modellvekter må leses fra minnet for hvert nye token som genereres."
+    keywords: ["minnebåndbredde", "hbm", "gb/s", "leses"]
+
+  - concept_id: "concept-gpu-hardware"
+    source_id: "S015"
+    question: "Hvordan gjør FlashAttention oppmerksomhetsberegningen raskere og mer minneeffektiv?"
+    answer_key: "Ved å redusere antall trege lese- og skriveoperasjoner mellom HBM og rask SRAM på brikken gjennom blokkvis beregning."
+    keywords: ["hbm", "sram", "minne", "blokk"]
+
+  - concept_id: "concept-security"
+    source_id: "S016"
+    question: "Hva er indirekte prompt injection?"
+    answer_key: "Ondsinnede instruksjoner skjult i eksterne data (nettsider, PDF-er eller e-poster) som lurer en agent til å misbruke verktøy."
+    keywords: ["eksterne", "data", "instruksjoner", "verktøy"]
+
+  - concept_id: "concept-security"
+    source_id: "S017"
+    question: "Hvorfor holder det ikke å bare skrive i systemprompten at modellen skal unngå prompt injection?"
+    answer_key: "Språkmodeller skiller ikke garantert mellom instruks og data; sikkerhet må håndheves i kode med minste privilegium, guardrails og godkjenning."
+    keywords: ["kode", "guardrails", "privilegium", "instruks"]
+
+  - concept_id: "concept-unfiltered-models"
+    source_id: "S018"
+    question: "Hva betyr «abliterated» modeller og hvilken hovedrisiko gir de en virksomhet?"
+    answer_key: "Det er modeller der innebygd nektelsesretning er svekket på vektnivå, noe som fjerner grunnsikring og øker risiko for usikker output og brudd på retningslinjer."
+    keywords: ["nektelse", "sikring", "risiko", "output"]
+
+  - concept_id: "concept-llm-wiki-memory"
+    source_id: "S022"
+    question: "Hva er hovedfordelen med Karpathys LLM Wiki-mønster sammenlignet med å lese råkilder på nytt ved hvert spørsmål?"
+    answer_key: "Kunnskapen bearbeides og krysslenkes én gang ved ingest til strukturerte markdown-sider med kilde-ID og lint, slik at spørsmål blir mer presise."
+    keywords: ["ingest", "kilde", "markdown", "lint"]
+
+  - concept_id: "concept-llm-wiki-memory"
+    source_id: "S021"
+    question: "Hva beskriver fenomenet «Lost in the Middle»?"
+    answer_key: "At språkmodeller ofte henter fakta dårligere når relevant informasjon ligger midt inne i et veldig langt kontekstvindu fremfor i starten eller slutten."
+    keywords: ["midt", "kontekst", "starten", "slutten"]
+
+  - concept_id: "concept-ai-economics"
+    source_id: "S027"
+    question: "Hvorfor er det misvisende å kun sammenligne pris per million input-tokens mellom to modeller?"
+    answer_key: "Fordi output-tokens ofte koster tre til fem ganger mer, og en resonneringsmodell kan generere langt flere tokens for å løse samme oppgave."
+    keywords: ["output", "dyrere", "resonnering", "oppgave"]
+
+  - concept_id: "concept-ai-economics"
+    source_id: "S027"
+    question: "Hvilke to API-teknikker reduserer tokenkostnaden for repeterende prompter og ikke-hastende jobber?"
+    answer_key: "Prompt caching (gjenbruk av prefiks) og batch-prosessering (asynkron kjøring til lavere pris)."
+    keywords: ["caching", "batch"]
+
+  - concept_id: "concept-regulation"
+    source_id: "S026"
+    question: "Hvordan deler EU AI Act inn AI-systemer i kravnivåer?"
+    answer_key: "Etter risikonivå: uforholdsmessig (forbudt), høy risiko, begrenset risiko og minimal risiko."
+    keywords: ["risiko", "forbudt", "høy", "begrenset"]
+
+  - concept_id: "concept-regulation"
+    source_id: "S026"
+    question: "Gjelder EU AI Act bare for modellprodusenter, eller også virksomheter som tar modellene i bruk?"
+    answer_key: "Den gjelder også virksomheter som tar i bruk (deployer) AI-systemer, inkludert krav til tilsyn, dokumentasjon og risikoklassifisering."
+    keywords: ["bruker", "deployer", "virksomheter", "tilsyn"]

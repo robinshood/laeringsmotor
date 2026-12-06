@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Kurskatalog · Læringsmotor{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Kurs og sertifiseringer</h1>
+    <p class="page-subtitle">{{ courses|length }} oppføringer i katalogen. Hurtiglenker åpner kurset i ny fane.</p>
+  </div>
+  <div class="segmented">
+    <a href="/kurs" class="{% if not filters.free and not filters.cert %}active{% endif %}">Alle</a>
+    <a href="/kurs?free=ja" class="{% if filters.free == 'ja' %}active{% endif %}">Kun gratis</a>
+    <a href="/kurs?cert=ja" class="{% if filters.cert == 'ja' %}active{% endif %}">Gir sertifikat</a>
+  </div>
+</div>
+
+<form method="get" action="/kurs" class="glass-card toolbar">
+  <input class="pill-input" type="search" name="q" value="{{ filters.q }}" placeholder="Søk kurs eller tilbyder..." style="flex:1; min-width:180px;" />
+  <select class="pill-select" name="module">
+    <option value="">Alle moduler</option>
+    {% for code, name, _ in modules_meta %}
+    <option value="{{ code }}" {% if filters.module == code %}selected{% endif %}>{{ code }} · {{ name }}</option>
+    {% endfor %}
+  </select>
+  <select class="pill-select" name="provider">
+    <option value="">Alle tilbydere</option>
+    {% for p in providers %}
+    <option value="{{ p }}" {% if filters.provider == p %}selected{% endif %}>{{ p }}</option>
+    {% endfor %}
+  </select>
+  <select class="pill-select" name="level">
+    <option value="">Alle nivåer</option>
+    <option value="grunnleggende" {% if filters.level == 'grunnleggende' %}selected{% endif %}>Grunnleggende</option>
+    <option value="middels" {% if filters.level == 'middels' %}selected{% endif %}>Middels</option>
+    <option value="avansert" {% if filters.level == 'avansert' %}selected{% endif %}>Avansert</option>
+  </select>
+  <button type="submit" class="btn-pill primary sm">Filtrer</button>
+</form>
+
+<div style="overflow-x:auto;">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Kurs</th>
+        <th>Modul</th>
+        <th>Nivå / Timer</th>
+        <th>Pris</th>
+        <th>Fremdrift</th>
+        <th>Handling</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in courses %}
+      <tr>
+        <td>
+          <strong><a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.title }}</a></strong>
+          <div style="font-size:12px; color:var(--text-soft); margin-top:2px;">{{ c.provider }}</div>
+        </td>
+        <td><span class="tag">{{ c.module }}</span></td>
+        <td>{{ c.level|capitalize }} · {{ c.hours|int }}t</td>
+        <td>
+          {% if c.is_free %}<span class="tag free">Gratis</span>{% else %}<span class="tag warn">{{ c.price }}</span>{% endif %}
+          {% if c.gives_certificate %}<span class="tag cert">Bevis</span>{% endif %}
+        </td>
+        <td>
+          <form method="post" action="/kurs/{{ c.id }}/progress" style="display:flex; gap:6px; align-items:center;">
+            <select name="status" class="pill-select" style="padding:5px 10px; font-size:12px;">
+              <option value="planlagt" {% if c.status == 'planlagt' %}selected{% endif %}>Planlagt</option>
+              <option value="i gang" {% if c.status == 'i gang' %}selected{% endif %}>I gang</option>
+              <option value="fullført" {% if c.status == 'fullført' %}selected{% endif %}>Fullført</option>
+            </select>
+            <input type="number" name="percent" value="{{ c.percent }}" min="0" max="100" class="pill-input" style="width:62px; padding:5px 8px; font-size:12px;" />
+            <button type="submit" class="btn-pill sm">Lagre</button>
+          </form>
+        </td>
+        <td>
+          <a href="{{ c.url }}" target="_blank" rel="noopener" class="btn-pill sm primary">Åpne</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

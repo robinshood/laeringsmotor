@@ -1,0 +1,33 @@
+[project]
+name = "laeringsmotor"
+version = "1.0.0"
+description = "Lokal læringsmotor for anvendt AI med LLM Wiki, drill, radar, diplomer og statisk GitHub Pages-eksport."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "jinja2>=3.1.4",
+    "python-multipart>=0.0.17",
+    "pyyaml>=6.0.2",
+    "httpx>=0.28.0",
+    "python-dotenv>=1.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["agent/loop.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "SIM"]
+ignore = ["E501"]

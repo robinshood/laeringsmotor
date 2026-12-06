@@ -1,0 +1,114 @@
+# Robins eval-sett (R1: 2 eksempler og 13 tomme plasser, totalt 15 testtilfeller).
+# Fyll inn tilfelle E03 til E15 selv, og kjør: uv run python evals/run.py
+
+cases:
+  - id: E01
+    question: "Hva skiller en AI-agent fra ett enkelt modellkall?"
+    must_include:
+      - "løkke"
+      - "verktøy"
+    must_cite:
+      - "S001"
+    grading: "contains_and_cite"
+    notes: "Eksempel 1 (M08): sjekker nøkkelbegreper og kildesitering."
+
+  - id: E02
+    question: "Omtrent hvor mye minne krever vektene til en modell med 27 milliarder parametere kvantisert til 4 bit?"
+    must_include:
+      - "13,5"
+      - "GB"
+    must_cite:
+      - "S008"
+    grading: "contains_and_cite"
+    notes: "Eksempel 2 (M06): tommelfingerregel parametere * bit / 8."
+
+  - id: E03
+    question: ""
+    must_include: []
+    must_cite: []
+    grading: "contains_and_cite"
+    notes: ""
+
+  - id: E04
+    question: ""
+    must_include: []
+    must_cite: []
+    grading: "contains_and_cite"
+    notes: ""
+
+  - id: E05
+    question: ""
+    must_include: []
+    must_cite: []
+    grading: "contains_and_cite"
+    notes: ""
+
+  - id: E06
+    question: ""
+    must_include: []
+    must_cite: []
+    grading: "contains_and_cite"
+    notes: ""
+
+  - id: E07
+    question: ""
+    must_include: []
+    must_cite: []
+    grading: "contains_and_cite"
+    notes: ""
+
+  - id: E08
+    question: ""
+    must_include: []
+    must_cite: []
+    grading: "contains_and_cite"
+    notes: ""
+
+  - id: E09
+    question: ""
+    must_include: []
+    must_cite: []
+    grading: "contains_and_cite"
+    notes: ""
+
+  - id: E10
+    question: ""
+    must_include: []
+    must_cite: []
+    grading: "contains_and_cite"
+    notes: ""
+
+  - id: E11
+    question: ""
+    must_include: []
+    must_cite: []
+    grading: "contains_and_cite"
+    notes: ""
+
+  - id: E12
+    question: ""
+    must_include: []
+    must_cite: []
+    grading: "contains_and_cite"
+    notes: ""
+
+  - id: E13
+    question: ""
+    must_include: []
+    must_cite: []
+    grading: "contains_and_cite"
+    notes: ""
+
+  - id: E14
+    question: ""
+    must_include: []
+    must_cite: []
+    grading: "contains_and_cite"
+    notes: ""
+
+  - id: E15
+    question: ""
+    must_include: []
+    must_cite: []
+    grading: "contains_and_cite"
+    notes: ""

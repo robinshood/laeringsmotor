@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Lokal mot API · Læringsmotor{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Kalkulator: Lokal maskinvare mot sky-API</h1>
+    <p class="page-subtitle">Standardverdier hentet fra <code>data/models.yaml</code> (as_of: {{ params.as_of }} · kilde: {{ params.source }}).</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <form method="post" action="/kalkulator" class="glass-card glass-card-strong" style="display:flex; flex-direction:column; gap:10px;">
+    <h3 style="margin:0;">Parametere</h3>
+    <label>Input-tokens per dag <input class="pill-input" type="number" name="tokens_per_day_input" value="{{ params.tokens_per_day_input|int }}" style="width:100%;" /></label>
+    <label>Output-tokens per dag <input class="pill-input" type="number" name="tokens_per_day_output" value="{{ params.tokens_per_day_output|int }}" style="width:100%;" /></label>
+    <div style="display:flex; gap:8px;">
+      <label style="flex:1;">API inn (USD/1M) <input class="pill-input" type="number" step="0.01" name="api_input_usd_per_1m" value="{{ params.api_input_usd_per_1m }}" style="width:100%;" /></label>
+      <label style="flex:1;">API ut (USD/1M) <input class="pill-input" type="number" step="0.01" name="api_output_usd_per_1m" value="{{ params.api_output_usd_per_1m }}" style="width:100%;" /></label>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <label style="flex:1;">Maskinvarepris (NOK) <input class="pill-input" type="number" name="hardware_cost_nok" value="{{ params.hardware_cost_nok|int }}" style="width:100%;" /></label>
+      <label style="flex:1;">Effekt (Watt) <input class="pill-input" type="number" name="hardware_watts" value="{{ params.hardware_watts|int }}" style="width:100%;" /></label>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <label style="flex:1;">Strømpris (NOK/kWh) <input class="pill-input" type="number" step="0.1" name="electricity_nok_per_kwh" value="{{ params.electricity_nok_per_kwh }}" style="width:100%;" /></label>
+      <label style="flex:1;">Timer bruk/dag <input class="pill-input" type="number" step="0.5" name="utilization_hours_per_day" value="{{ params.utilization_hours_per_day }}" style="width:100%;" /></label>
+    </div>
+    <button type="submit" class="btn-pill primary">Beregn break-even</button>
+  </form>
+
+  <div class="glass-card" style="display:flex; flex-direction:column; gap:14px;">
+    <h3 style="margin:0;">Resultat</h3>
+    <div class="kpi-grid">
+      <div style="background:rgba(255,255,255,0.65); padding:14px; border-radius:14px;">
+        <div class="kpi-label">API per måned</div>
+        <div class="kpi-value" style="font-size:26px; margin-top:6px;">{{ result.api_monthly_nok }} kr</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.65); padding:14px; border-radius:14px;">
+        <div class="kpi-label">Lokal (avskrevet + strøm)</div>
+        <div class="kpi-value" style="font-size:26px; margin-top:6px;">{{ result.local_monthly_amortized_nok }} kr</div>
+      </div>
+    </div>
+    <div class="alert-banner">
+      <strong>Break-even:</strong>
+      {% if result.break_even_months %}
+        {{ result.break_even_months }} måneder. {{ result.recommendation }}
+      {% else %}
+        Ikke lønnsomt lokalt ved dette volumet (strømkostnaden overstiger API-kostnaden).
+      {% endif %}
+    </div>
+    <div style="font-size:12.5px; color:var(--text-muted);">
+      Referansemodeller i <code>data/models.yaml</code>:
+      <ul style="margin:6px 0 0; padding-left:18px;">
+        {% for m in models %}
+        <li><strong>{{ m.display_name }}</strong> ({{ m.status }}, as_of {{ m.as_of }}): ${{ m.input_usd_per_1m }} inn / ${{ m.output_usd_per_1m }} ut per 1M tokens</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

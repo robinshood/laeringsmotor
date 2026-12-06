@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Moduler og Wiki · Læringsmotor{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Pensumkart og LLM Wiki</h1>
+    <p class="page-subtitle">15 moduler. Trykk på et begrep for å åpne kildesikret wikiside (kompatibel med Obsidian).</p>
+  </div>
+  <a href="/drill" class="btn-pill primary">Øv med drill</a>
+</div>
+
+<div class="grid-3">
+  {% for code, name, desc in modules_meta %}
+  {% set lvl = level_lookup.get(code, 0) %}
+  <div class="glass-card" style="display:flex; flex-direction:column; gap:10px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="tag">{{ code }}</span>
+      <span class="kpi-pill {% if lvl >= 80 %}ok{% endif %}">Nivå {{ lvl }} %</span>
+    </div>
+    <div>
+      <h3 style="margin:0; font-size:16px;">{{ name }}</h3>
+      <p class="page-subtitle" style="font-size:12.5px; margin-top:4px;">{{ desc }}</p>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width: {{ lvl }}%;"></div></div>
+    <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
+      {% for c in concepts_by_mod.get(code, []) %}
+      <a href="/moduler/wiki/{{ c.id }}" style="display:flex; justify-content:space-between; padding:7px 10px; border-radius:10px; background:rgba(255,255,255,0.62); font-size:12.5px; color:var(--ruri-950);">
+        <span>{{ c.title }}</span>
+        <span style="color:var(--ruri-600); font-weight:600;">{{ (c.score * 100)|int }}%</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
