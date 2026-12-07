@@ -1,4 +1,4 @@
-name: Deploy Læringsmotor to GitHub Pages
+name: Deploy Northlight AI Learning Platform to GitHub Pages
 
 on:
   push:
@@ -20,14 +20,26 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install uv
-        uses: astral-sh/setup-uv@v5
-      - name: Build static site
-        run: uv run python scripts/build_site.py
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: northlight/package-lock.json
+      - name: Install dependencies
+        working-directory: northlight
+        run: npm ci --no-audit --no-fund
+      - name: Build static Northlight platform
+        working-directory: northlight
+        env:
+          PAGES_BASE_PATH: "/laeringsmotor"
+        run: npm run build
+      - name: Add .nojekyll
+        run: touch northlight/out/.nojekyll
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site/dist
+          path: northlight/out
 
   deploy:
     environment:

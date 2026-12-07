@@ -66,9 +66,19 @@ def next_source_id(raw_dir: Path | None = None, sources_meta: Path | None = None
 
 def fetch_url_to_raw(url: str, source_id: str | None = None, title: str = "") -> dict[str, Any]:
     """Lagrer ny råkilde under raw/ med sha256. Overskriver aldri eksisterende raw/-fil (R2)."""
+    from urllib.parse import urlparse
+
+    parsed = urlparse(url.strip())
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+        raise ValueError("Ugyldig URL: kun http:// og https:// tillates.")
+
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     sid = source_id or next_source_id()
-    target = RAW_DIR / f"{sid}.txt"
+    if not re.fullmatch(r"S\d{3,}", sid):
+        raise ValueError(f"Ugyldig source_id: {sid!r} (må matche S###).")
+    target = (RAW_DIR / f"{sid}.txt").resolve()
+    if not target.is_relative_to(RAW_DIR.resolve()):
+        raise ValueError("Ugyldig målsti utenfor raw/.")
     if target.exists():
         raise FileExistsError(f"R2: {target.name} finnes allerede og kan ikke endres.")
 

@@ -155,7 +155,7 @@ def read_page(path_or_id: str, wiki_root: Path | None = None) -> dict[str, Any]:
 
     if candidate is None:
         return {"found": False, "error": f"Fant ikke wikiside for '{path_or_id}'."}
-    if not str(candidate).startswith(str(base)):
+    if not candidate.is_relative_to(base):
         return {"found": False, "error": "Ugyldig sti utenfor wiki/."}
     return {
         "found": True,

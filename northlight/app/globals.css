@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+:root {
+  /* Section 3.1 Colour Tokens (Northlight lapis-blue primary with >= 7.4:1 contrast on white) */
+  --ink: #0d0f12;
+  --ink-weak: #48546e;
+  --surface: #ffffff;
+  --surface-weak: #f2f5fa;
+  --surface-weak-2: #e9eef7;
+  --stroke: #c1cbdb;
+  --stroke-strong: #a7b4c9;
+  --stroke-neutral: #8495b0;
+  --primary: #244fb8;
+  --primary-hover: #17378a;
+  --primary-pressed: #3c0f8a;
+  --primary-tint: #f0f5ff;
+  --primary-tint-2: #e3ecff;
+  --focus: #804ee4;
+  --accent-purple-start: #5b2bd6;
+  --accent-purple-end: #2a0a6b;
+
+  /* Section 3.3 Elevation */
+  --elev-1: 0 0 4px rgb(15 17 20 / 10%), 0 2px 12px 2px rgb(15 17 20 / 10%);
+  --elev-2: 0 0 4px rgb(15 17 20 / 10%), 0 4px 12px 4px rgb(15 17 20 / 10%);
+
+  /* Card Transition */
+  --card-ease: 0.3s cubic-bezier(0, 0, 0.5, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-source-sans-3), Arial, sans-serif;
+  --color-ink: var(--ink);
+  --color-ink-weak: var(--ink-weak);
+  --color-surface: var(--surface);
+  --color-surface-weak: var(--surface-weak);
+  --color-surface-weak-2: var(--surface-weak-2);
+  --color-stroke: var(--stroke);
+  --color-stroke-strong: var(--stroke-strong);
+  --color-stroke-neutral: var(--stroke-neutral);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-primary-tint: var(--primary-tint);
+  --color-primary-tint-2: var(--primary-tint-2);
+  --color-focus: var(--focus);
+  --breakpoint-sm: 600px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1440px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-source-sans-3), Arial, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Type styles (Section 3.2) */
+.type-display {
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+@media (min-width: 600px) {
+  .type-display {
+    font-size: 40px;
+    line-height: 48px;
+  }
+}
+.type-title-l { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.1px; }
+.type-title-m { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.1px; }
+.type-title-s { font-size: 20px; line-height: 24px; font-weight: 600; letter-spacing: -0.1px; }
+.type-subtitle { font-size: 16px; line-height: 20px; font-weight: 600; }
+.type-body-1 { font-size: 16px; line-height: 24px; font-weight: 400; }
+.type-body-2 { font-size: 14px; line-height: 20px; font-weight: 400; }
+.type-action { font-size: 14px; line-height: 20px; font-weight: 600; }
+
+/* Section container (Section 2) */
+.nl-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+@media (min-width: 600px) {
+  .nl-container {
+    padding: 32px 48px;
+  }
+}
+
+/* Focus visible purple ring (Section 3.1 & 5.9) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Card hover gated behind hover: hover (Section 3.4) */
+.nl-card-interactive {
+  transition: border-color var(--card-ease), box-shadow var(--card-ease);
+}
+@media (hover: hover) {
+  .nl-card-interactive:hover {
+    border-color: var(--primary);
+    box-shadow: var(--elev-1);
+  }
+}
+
+.nl-btn-outline {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+@media (hover: hover) {
+  .nl-btn-outline:hover {
+    background: var(--primary-tint);
+    color: var(--primary-hover);
+    box-shadow: inset 0 0 0 1px var(--primary-hover);
+  }
+}
+.nl-btn-outline:active {
+  background: var(--primary-tint-2);
+  color: var(--primary-pressed);
+  box-shadow: inset 0 0 0 1px var(--primary-pressed);
+}
+
+.nl-value-card {
+  background: radial-gradient(circle, #f4f7fa 40%, #e9eef7 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -12,7 +12,11 @@ function inRange(x, [lo, hi]) {
   return Number.isFinite(x) && x >= lo && x <= hi;
 }
 
-export function model(v, { bits, memoryGb }) {
+export function model(v, params) {
+  if (!params || typeof params !== "object") {
+    throw new RangeError("model: input out of range");
+  }
+  const { bits, memoryGb } = params;
   if (!inRange(v, RANGE.v) || !RANGE.bits.includes(bits) || !inRange(memoryGb, RANGE.memoryGb)) {
     throw new RangeError("model: input out of range");
   }

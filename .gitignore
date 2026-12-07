@@ -11,4 +11,9 @@ data/*.db-wal
 credentials/*
 !credentials/.gitkeep
 site/dist/
+northlight/node_modules/
+northlight/.next/
+northlight/out/
+northlight/test-results/
+northlight/playwright-report/
 .DS_Store

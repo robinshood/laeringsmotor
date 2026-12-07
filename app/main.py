@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import html
 import json
 import os
 import re
@@ -10,6 +11,7 @@ import sys
 from datetime import date
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote, urlparse
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
@@ -135,16 +137,27 @@ def base_context(request: Request, active_nav: str) -> dict[str, Any]:
     }
 
 
+def _safe_href(raw_url: str) -> str:
+    """Tillater kun http/https og relative stier; blokkerer javascript:/data: URI-er."""
+    cleaned = html.unescape(raw_url).strip()
+    if cleaned.startswith(("/", "#")):
+        return html.escape(cleaned, quote=True)
+    parsed = urlparse(cleaned)
+    if parsed.scheme.lower() in ("http", "https") and parsed.netloc:
+        return html.escape(cleaned, quote=True)
+    return "#"
+
+
 def _resolve_wiki_link_id(href: str, wiki_root: Path | None = None, source_dir: Path | None = None) -> str:
     """Slår opp frontmatter-id for en intern .md-lenke, med fallback til filnavnstamme."""
-    clean = href.split("#")[0]
+    clean = html.unescape(href).split("#")[0]
     root = (wiki_root or (ROOT_DIR / "wiki")).resolve()
     candidates: list[Path] = []
     if source_dir is not None:
         candidates.append((source_dir / clean).resolve())
     candidates.append((root / clean).resolve())
     for cand in candidates:
-        if cand.exists() and cand.is_file() and str(cand).startswith(str(root)):
+        if cand.exists() and cand.is_file() and cand.is_relative_to(root):
             meta, _ = parse_frontmatter(cand.read_text(encoding="utf-8"))
             if meta.get("id"):
                 return str(meta["id"])
@@ -167,15 +180,15 @@ def simple_markdown_html(
                 html_lines.append("</ul>")
                 in_list = False
             continue
-        escaped = line.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        escaped = html.escape(line, quote=True)
         escaped = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
         escaped = re.sub(r"`(.+?)`", r"<code>\1</code>", escaped)
         escaped = re.sub(
             r"\[([^\]]+)\]\(([^)]+)\)",
             lambda m: (
-                f'<a href="/moduler/wiki/{_resolve_wiki_link_id(m.group(2), wiki_root, source_dir)}">{m.group(1)}</a>'
-                if m.group(2).split("#")[0].endswith(".md")
-                else f'<a href="{m.group(2)}" target="_blank" rel="noopener">{m.group(1)}</a>'
+                f'<a href="/moduler/wiki/{quote(_resolve_wiki_link_id(m.group(2), wiki_root, source_dir), safe="")}">{m.group(1)}</a>'
+                if html.unescape(m.group(2)).split("#")[0].endswith(".md")
+                else f'<a href="{_safe_href(m.group(2))}" target="_blank" rel="noopener">{m.group(1)}</a>'
             ),
             escaped,
         )
@@ -478,17 +491,19 @@ def post_ask_save_comparison(
     if not src_list and "[needs new evidence]" not in safe_body:
         safe_body = f"{safe_body}\n\n[needs new evidence]"
 
+    safe_title = re.sub(r"[\r\n]+", " ", title).strip()[:120] or "Sammenligning"
+    yaml_title = json.dumps(safe_title, ensure_ascii=False)
     today = date.today().isoformat()
     src_yaml = ", ".join(src_list)
     comp_path.write_text(
-        f"---\nid: comparison-{slug}\ntitle: {title}\ntype: comparison\nmodule: M13\n"
+        f"---\nid: comparison-{slug}\ntitle: {yaml_title}\ntype: comparison\nmodule: M13\n"
         f"sources: [{src_yaml}]\nconfidence: medium\nprereqs: []\n"
-        f"exam_domains: []\nupdated: {today}\n---\n\n# {title}\n\n{safe_body}\n",
+        f"exam_domains: []\nupdated: {today}\n---\n\n# {safe_title}\n\n{safe_body}\n",
         encoding="utf-8",
     )
     index_file = w_root / "index.md"
     label = f" ({src_yaml})" if src_yaml else " ([needs new evidence])"
-    entry = f"- [{title}](comparisons/{slug}.md){label}\n"
+    entry = f"- [{safe_title}](comparisons/{slug}.md){label}\n"
     if index_file.exists() and f"comparisons/{slug}.md" not in index_file.read_text(encoding="utf-8"):
         with index_file.open("a", encoding="utf-8") as fh:
             fh.write(entry)
@@ -627,10 +642,19 @@ async def post_credential_add(
 ) -> RedirectResponse:
     saved_path = ""
     if file and file.filename:
-        safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", Path(file.filename).name)
-        dest = ROOT_DIR / "credentials" / safe_name
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(await file.read())
+        max_bytes = 10 * 1024 * 1024
+        payload = await file.read(max_bytes + 1)
+        if len(payload) > max_bytes:
+            raise HTTPException(status_code=413, detail="Filen er for stor (maks 10 MB).")
+        safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", Path(file.filename).name).lstrip(".")
+        if not safe_name:
+            safe_name = f"diplom-{date.today().isoformat()}.bin"
+        dest_dir = (ROOT_DIR / "credentials").resolve()
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        dest = (dest_dir / safe_name).resolve()
+        if not dest.is_relative_to(dest_dir):
+            raise HTTPException(status_code=400, detail="Ugyldig filnavn.")
+        dest.write_bytes(payload)
         saved_path = f"credentials/{safe_name}"
 
     conn = get_conn()
@@ -653,7 +677,11 @@ async def post_credential_add(
 
 @app.post("/diplomer/import-csv")
 async def post_credential_csv(csv_file: UploadFile = File(...)) -> RedirectResponse:
-    raw = (await csv_file.read()).decode("utf-8", errors="ignore")
+    max_bytes = 2 * 1024 * 1024
+    raw_bytes = await csv_file.read(max_bytes + 1)
+    if len(raw_bytes) > max_bytes:
+        raise HTTPException(status_code=413, detail="CSV-filen er for stor (maks 2 MB).")
+    raw = raw_bytes.decode("utf-8", errors="ignore")
     res = import_linkedin_csv(raw)
     return RedirectResponse(
         f"/diplomer?msg=Importert+{res['added']}+nye+(hoppet+over+{res['skipped']}+duplikater)",

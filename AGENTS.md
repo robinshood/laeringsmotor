@@ -15,7 +15,6 @@ Owner: Robin. Language for all prose, UI, documentation, code, filenames, frontm
 - **R8 Three steps:** Installing, starting, adding a diploma, and approving a radar item must take at most three steps.
 - **R9 Ask first:** Ask before `sudo`, paid calls, or sending data outside the machine beyond LLM calls and fetching public pages.
 - **R10 Conceptual safety module:** Module M12 explains concepts and enterprise risks only; never instructions for removing safety mechanisms.
-- **R11 Stream stability (prevent 75s SSE timeout):** Never write more than one new file per turn, never write a file longer than 80 lines in a single tool call, and never combine a report `write_file` with HTML/JS mockup or screenshot generation in the same turn.
 
 ## Key Commands
 
